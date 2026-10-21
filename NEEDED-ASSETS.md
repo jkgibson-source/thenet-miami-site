@@ -101,9 +101,28 @@ Web session is being seeded from the Claude Design project via
    while the story-section cover is still missing. Expect 31 and 28.
 
 4. **Verify in a browser** before merging. Expect 15 neighbour cards, 15 hero
-   tiles, 3 levels, working level filters and lightbox, and a console with
-   **zero** 404s. Confirm Orbitron actually renders in the wordmark — if it
-   falls back to a plain sans, the font files did not land.
+   tiles, 3 levels, working level filters and lightbox, and Orbitron actually
+   rendering in the wordmark — if it falls back to a plain sans, the fonts
+   did not land.
+
+   **Do not verify by looking for 404s.** Cloudflare Pages serves `index.html`
+   with **HTTP 200 and `content-type: text/html`** for any path it cannot
+   find, so a missing image produces no 404 at all — the browser just fails
+   to decode it and renders nothing. Verified against the preview deployment:
+   `GET /img/shade-v2.jpg` returned `200 text/html` while that file did not
+   exist. Check the content-type per asset instead:
+
+       BASE=https://thenet.miami   # or the preview URL for a pre-merge check
+       { grep -oE "(img|full):'[^']+'" index.html | sed "s/.*:'//;s/'//"
+         grep -oE 'url\("img/[^"]+"\)' index.html | sed 's|url("img/||;s|")||'
+       } | sort -u | while read -r f; do
+           ct=$(curl -sI --max-time 15 "$BASE/img/$f" \
+                 | awk -F': ' 'tolower($1)=="content-type"{print $2}' | tr -d '\r')
+           case "$ct" in image/*) ;; *) echo "BAD img/$f -> ${ct:-none}";; esac
+         done
+
+   Silence means all 31 are really images. Run the same shape against
+   `fonts/` expecting `font/*` or `application/*`.
 
 5. **Ship:**
 
