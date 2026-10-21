@@ -85,13 +85,20 @@ Web session is being seeded from the Claude Design project via
        cp <design-project>/landing/img/*  img/
        cp <design-project>/fonts/*.ttf    fonts/
 
-3. **Check nothing is missing** — this must print no lines:
+3. **Check nothing is missing** — both commands must print nothing:
 
-       while read -r f; do [ -f "img/$f" ] || echo "MISSING img/$f"; done \
-         < <(grep -oE "(img|full):'[^']+'" index.html | sed "s/.*:'//;s/'//" | sort -u)
+       { grep -oE "(img|full):'[^']+'" index.html | sed "s/.*:'//;s/'//"
+         grep -oE 'url\("img/[^"]+"\)' index.html | sed 's|url("img/||;s|")||'
+       } | sort -u | while read -r f; do [ -f "img/$f" ] || echo "MISSING img/$f"; done
+
        grep -oE 'url\("fonts/[^"]+"\)' colors_and_type.css \
          | sed 's|url("fonts/||;s|")||' | sort -u \
          | while read -r f; do [ -f "fonts/$f" ] || echo "MISSING fonts/$f"; done
+
+   The image check reads **two** sources on purpose: the JS `img:`/`full:`
+   fields (30 files) *and* the CSS `url("img/...")` in the inline `<style>`
+   (`origins-cover-v3.jpg`). Checking only the JS fields silently passes
+   while the story-section cover is still missing. Expect 31 and 28.
 
 4. **Verify in a browser** before merging. Expect 15 neighbour cards, 15 hero
    tiles, 3 levels, working level filters and lightbox, and a console with
