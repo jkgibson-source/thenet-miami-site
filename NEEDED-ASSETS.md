@@ -130,13 +130,28 @@ Web session is being seeded from the Claude Design project via
 
    Cloudflare Pages auto-deploys `main` in ~60s.
 
-## Two content decisions to settle before it goes public
+## Content decisions
 
-- **Ages.** This page says **12–18**. The 2026-05-29 launch journal records a
-  deliberate narrowing to **12–16** (cohort coherence; the mentor framework
-  landing harder for 12–14). One of the two is stale.
-- **Scale and price.** The page moves from 4 mentors to **15 neighbours** and
-  states **$90 per laptop**. Both are public-facing claims.
+### Ages — SETTLED: 12–18. Do not change.
+
+The page says **12–18** in three places (hero lead, stats row, mission
+terms). This is correct and deliberate.
+
+The 2026-05-29 launch journal records an earlier decision to narrow to
+**12–16**, reasoned through cohort coherence and the mentor framework
+landing harder for 12–14. JBird confirmed on 2026-10-21 that the v3 design
+**supersedes** that journal entry. The journal is a historical record of
+what was decided that day; it has not been rewritten, and it is not the
+current spec.
+
+If a check flags the mismatch against the journal, the journal is the stale
+side. Leave the page at 12–18.
+
+### Still open
+
+- **Scale and price.** The page moves from 4 mentors to **15 neighbours**
+  and states **$90 per laptop**. Both are public-facing claims and have not
+  been explicitly reconfirmed.
 
 ## Note on pushing this branch
 
