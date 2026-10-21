@@ -62,3 +62,61 @@ web root), so:
     git push
 
 Live in ~60s. Nothing else is wired to this repo.
+
+---
+
+# Handoff: finishing this in Claude Code Web
+
+This branch (`feat/website-v3`) already holds the finished markup. The Code
+Web session is being seeded from the Claude Design project via
+**"Send to Claude Code Web"**, so it will have the real `landing/img/` and
+`fonts/` files that could not come through the design MCP.
+
+## Steps in the Code Web session
+
+1. **Work on this branch, not `main`:**
+
+       git fetch origin && git switch feat/website-v3
+
+   `main` still serves the old 11.5 MB bundled page. Do not start from it.
+
+2. **Copy the assets in from the seeded design project:**
+
+       cp <design-project>/landing/img/*  img/
+       cp <design-project>/fonts/*.ttf    fonts/
+
+3. **Check nothing is missing** — this must print no lines:
+
+       while read -r f; do [ -f "img/$f" ] || echo "MISSING img/$f"; done \
+         < <(grep -oE "(img|full):'[^']+'" index.html | sed "s/.*:'//;s/'//" | sort -u)
+       grep -oE 'url\("fonts/[^"]+"\)' colors_and_type.css \
+         | sed 's|url("fonts/||;s|")||' | sort -u \
+         | while read -r f; do [ -f "fonts/$f" ] || echo "MISSING fonts/$f"; done
+
+4. **Verify in a browser** before merging. Expect 15 neighbour cards, 15 hero
+   tiles, 3 levels, working level filters and lightbox, and a console with
+   **zero** 404s. Confirm Orbitron actually renders in the wordmark — if it
+   falls back to a plain sans, the font files did not land.
+
+5. **Ship:**
+
+       git checkout main && git merge feat/website-v3 && git push
+
+   Cloudflare Pages auto-deploys `main` in ~60s.
+
+## Two content decisions to settle before it goes public
+
+- **Ages.** This page says **12–18**. The 2026-05-29 launch journal records a
+  deliberate narrowing to **12–16** (cohort coherence; the mentor framework
+  landing harder for 12–14). One of the two is stale.
+- **Scale and price.** The page moves from 4 mentors to **15 neighbours** and
+  states **$90 per laptop**. Both are public-facing claims.
+
+## Note on pushing this branch
+
+Cloudflare Pages creates **preview deployments** for non-production branches
+by default. Pushing `feat/website-v3` may publish a preview at a URL like
+`feat-website-v3.thenet-miami-site.pages.dev` showing the site with missing
+images. It does **not** touch `thenet.miami`, which only ever serves `main`.
+Turn it off under Pages → Settings → Builds & deployments → Preview
+deployments if you would rather it stayed private.
